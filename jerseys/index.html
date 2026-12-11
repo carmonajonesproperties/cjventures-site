@@ -36,16 +36,27 @@
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #0b1f3a; }
   iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
-  #fallback { display: none; position: fixed; inset: 0; background: #0b1f3a; color: #fff;
+  #fallback { display: none; position: fixed; inset: 0; background: #0b1f3a; color: #c9d6e8;
     font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     text-align: center; padding: 30vh 24px 0; box-sizing: border-box; }
   #fallback a { display: inline-block; margin-top: 18px; padding: 14px 28px; border-radius: 10px;
     background: #69be28; color: #0b1f3a; font-weight: 700; text-decoration: none; }
+  #inapp { display: none; padding: 12vh 24px 40px; color: #c9d6e8; text-align: center;
+    font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #inapp a, #inapp button { display: block; width: 100%; box-sizing: border-box; margin-top: 18px; padding: 16px;
+    border-radius: 10px; border: 2px solid #69be28; font: inherit; font-weight: 700; text-decoration: none; }
+  #inapp a { background: #69be28; color: #0b1f3a; }
+  #inapp button { background: #0b1f3a; color: #69be28; }
 </style>
 </head>
 <body>
 <iframe id="app" title="Jersey Shop" allow="clipboard-write; camera; web-share"></iframe>
 <div id="fallback">Taking a while to load?<br>Opening the shop for you…<br><a id="openDirect" href="#">Open the Jersey Shop</a></div>
+<div id="inapp"><b>One more tap to see the jerseys</b>
+  <a id="openBrowser" href="#">Open the Jersey Shop</a>
+  <p>Nothing happened? Tap <b>&bull;&bull;&bull;</b> at the top right, then <b>Open in external browser</b>.</p>
+  <button id="copyLink" type="button">Copy the shop link</button>
+</div>
 <script>
   // Your Apps Script web app. Anything after the ? in this page's address
   // (like ?page=special or ?page=admin) is passed through to it.
@@ -94,7 +105,19 @@
   // The shop can get stuck the same way (mostly on iPhones). If it did on this phone in the last
   // 30 days, go straight to it instead of making the customer wait again.
   var shopDirect = !staff && (Date.now() - (+sget('jsShopDirect') || 0) < 30 * 864e5);
-  if (inApp || shopDirect || (staff && sget('jsStaffDirect') === '1')) {
+  if (inApp && iOS) {
+    // The shop comes up blank inside these built-in browsers, framed or direct,
+    // so send the customer out to the phone's own browser.
+    var here = 'https://' + location.host + location.pathname + q + location.hash;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('inapp').style.display = 'block';
+    document.getElementById('openBrowser').href = here.replace(/^https:/, 'x-safari-https:');
+    document.getElementById('copyLink').onclick = function(){
+      var b = this;
+      function fail(){ window.prompt('Copy this link:', here); }
+      try { navigator.clipboard.writeText(here).then(function(){ b.textContent = 'Link copied'; }, fail); } catch (e) { fail(); }
+    };
+  } else if (inApp || shopDirect || (staff && sget('jsStaffDirect') === '1')) {
     // Skip the frame and open the app directly — it loads fine that way.
     location.replace(APP + q);
   } else {
