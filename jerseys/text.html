@@ -13,22 +13,25 @@
   main { max-width: 520px; margin: 0 auto; padding: 22px 18px 40px; }
   h1 { font-size: 21px; margin: 0 0 14px; }
   .lbl { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #9fb3cf; margin: 16px 0 6px; }
-  .box { background: #fff; color: #0b1f3a; border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .box { background: #16335a; color: #b8d4ff; border: 1px solid #3a5f8f; border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; word-wrap: break-word; }
   .row { display: flex; gap: 10px; align-items: center; }
   .row .box { flex: 1; font-weight: 700; font-size: 19px; }
   a.go { display: block; text-align: center; margin: 20px 0 6px; padding: 16px; border-radius: 12px;
     background: #69be28; color: #0b1f3a; font-weight: 800; font-size: 19px; text-decoration: none; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 12px 14px;
     background: #24456f; color: #fff; }
+  a.back { display: block; text-align: center; margin: 14px 0 0; padding: 14px; border-radius: 12px;
+    background: #24456f; color: #b8d4ff; font-weight: 800; font-size: 18px; text-decoration: none; border: 1px solid #3a5f8f; }
   button.wide { width: 100%; margin-top: 10px; }
   .note { font-size: 14px; color: #9fb3cf; margin-top: 18px; }
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: #0b1f3a;
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #69be28; color: #0b1f3a;
     padding: 10px 16px; border-radius: 20px; font-weight: 700; display: none; }
 </style>
 </head>
 <body>
 <main>
   <h1>💬 Send this text</h1>
+  <a class="back" id="back" href="/jerseys/?page=admin">← Back to the app</a>
   <a class="go" id="go" href="#">Open Messages</a>
   <div class="lbl">To</div>
   <div class="row"><div class="box" id="to"></div><button type="button" id="copyTo">Copy</button></div>
@@ -36,7 +39,7 @@
   <div class="box" id="msg"></div>
   <button type="button" class="wide" id="copyMsg">📋 Copy message</button>
   <div class="note">If Messages opens without the number or message, come back here, copy them, and paste them in.
-    When you're done, close this tab to get back to the app.</div>
+    When you're done, tap Back to the app.</div>
 </main>
 <div id="toast"></div>
 <script>
@@ -71,6 +74,13 @@
   document.getElementById('copyMsg').onclick = function () { copy(body, 'Message'); };
   // Copy the message too when you tap Open Messages, so it's ready to paste if the app drops it.
   document.getElementById('go').addEventListener('click', function () { if (body) copy(body, 'Message'); });
+  // v200: a Back button, so you never have to close the whole browser.
+  document.getElementById('back').addEventListener('click', function (e) {
+    e.preventDefault();
+    try { window.close(); } catch (x) {}
+    setTimeout(function () { if (history.length > 1) history.back(); }, 250);
+    setTimeout(function () { location.href = '/jerseys/?page=admin'; }, 700);
+  });
 </script>
 </body>
 </html>
